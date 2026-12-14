@@ -1,0 +1,37 @@
+name: NCPV T0
+on: workflow_dispatch
+jobs:
+  t0:
+    runs-on: ubuntu-latest
+    services:
+      batfish:
+        image: batfish/allinone
+        ports:
+          - 9996:9996
+          - 9997:9997
+          - 8888:8888
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install pybatfish pyyaml
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iproute2 iptables iputils-ping python3-yaml
+      - name: Make scripts executable
+        run: chmod +x t0.sh lab/lab.sh && mkdir -p out
+      - name: Step 1 - live lab
+        run: sudo ./t0.sh live
+      - name: Wait for Batfish
+        run: timeout 180 bash -c 'until (echo > /dev/tcp/localhost/9997) 2>/dev/null; do sleep 3; done'
+      - name: Step 2 - Batfish predictions
+        run: ./t0.sh predict
+      - name: Step 3 - verdict
+        run: ./t0.sh verdict 2>&1 | tee out/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ncpv-t0-out
+          path: out/

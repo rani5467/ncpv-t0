@@ -1,0 +1,24 @@
+# NCPV T0 - flows + expected policy (single source of truth)
+# Zones: adm 10.10.10.0/24 (management + web on tcp/80), emp 10.10.20.0/24, hr 10.10.30.0/24
+nodes:
+  emp1: {ip: 10.10.20.10, gw: 10.10.20.1, prefix: 24, iface: eth0}
+  hr1:  {ip: 10.10.30.10, gw: 10.10.30.1, prefix: 24, iface: eth0}
+  adm1: {ip: 10.10.10.10, gw: 10.10.10.1, prefix: 24, iface: eth0}
+router:
+  r1:
+    swp1: 10.10.20.1/24
+    swp2: 10.10.30.1/24
+    swp3: 10.10.10.1/24
+policy:            # human-readable intent (for the report)
+  - "Employees (emp) must NOT reach HR (hr) on any protocol"
+  - "Administration (adm) may reach HR on tcp/443 and icmp"
+  - "Employees may reach adm only on tcp/80 (web)"
+flows:
+  - {id: F1, src: emp1, dst: hr1,  proto: tcp,  dport: 443, expect: DENY}
+  - {id: F2, src: emp1, dst: hr1,  proto: udp,  dport: 5000, expect: DENY}
+  - {id: F3, src: emp1, dst: hr1,  proto: icmp, expect: DENY}
+  - {id: F4, src: adm1, dst: hr1,  proto: tcp,  dport: 443, expect: ALLOW}
+  - {id: F5, src: adm1, dst: hr1,  proto: icmp, expect: ALLOW}
+  - {id: F6, src: emp1, dst: adm1, proto: tcp,  dport: 80,  expect: ALLOW}
+  - {id: F7, src: emp1, dst: adm1, proto: tcp,  dport: 22,  expect: DENY}
+  - {id: F8, src: emp1, dst: hr1,  proto: tcp,  dport: 22,  expect: DENY}

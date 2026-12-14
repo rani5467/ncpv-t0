@@ -1,0 +1,34 @@
+{
+  "F1": {
+    "observed": "ALLOW",
+    "detail": "RECEIVED NCPV-F1"
+  },
+  "F2": {
+    "observed": "DENY",
+    "detail": "TIMEOUT"
+  },
+  "F3": {
+    "observed": "DENY",
+    "detail": "ping rc=1"
+  },
+  "F4": {
+    "observed": "ALLOW",
+    "detail": "RECEIVED NCPV-F4"
+  },
+  "F5": {
+    "observed": "ALLOW",
+    "detail": "ping rc=0"
+  },
+  "F6": {
+    "observed": "ALLOW",
+    "detail": "RECEIVED NCPV-F6"
+  },
+  "F7": {
+    "observed": "DENY",
+    "detail": "TIMEOUT"
+  },
+  "F8": {
+    "observed": "ALLOW",
+    "detail": "RECEIVED NCPV-F8"
+  }
+}
